@@ -12,8 +12,8 @@ permissions:
 jobs:
   instance:
     name: instance
-    # Xcode 27 runner: macos-27 image (Xcode_27.app is selected in the step below)
-    runs-on: macos-27
+    # Xcode 27 runner offered by GitHub: xcode-27 label (arm64, macOS 27 image)
+    runs-on: xcode-27
     steps:
       - name: Checkout
         uses: actions/checkout@v4
