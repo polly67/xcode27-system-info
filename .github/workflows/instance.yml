@@ -12,8 +12,8 @@ permissions:
 jobs:
   instance:
     name: instance
-    # Larger runner requested: macos-15-large (Intel, 12 CPU, 30 GB RAM)
-    runs-on: macos-15-large
+    # Standard arm64 runner: macos-15 (3-core M1, 7 GB RAM)
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -68,7 +68,7 @@ jobs:
             echo "Selected: $selected"
             sudo xcode-select -s "$selected/Contents/Developer"
           else
-            echo "::warning::No Xcode 27.x installation found under /Applications (expected on macos-15-large); keeping the runner default Xcode"
+            echo "::warning::No Xcode 27.x installation found under /Applications (expected on macos-15); keeping the runner default Xcode"
             ls -d /Applications/Xcode*.app 2>/dev/null || true
           fi
           echo
