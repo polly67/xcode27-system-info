@@ -1,0 +1,96 @@
+name: instbace
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xcode27:
+    name: Xcode 27 check
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show OS, RAM and CPU/GPU
+        run: |
+          echo "== OS =="
+          sw_vers
+          uname -a
+          uname -m
+          echo
+          echo "== RAM =="
+          echo -n "hw.memsize (bytes): "
+          sysctl -n hw.memsize
+          system_profiler SPHardwareDataType 2>/dev/null | grep -E 'Model Name|Model Identifier|Chip|Total Number of Cores|Memory' || true
+          echo
+          echo "== CPU / GPU =="
+          sysctl -n machdep.cpu.brand_string 2>/dev/null || true
+          echo -n "ncpu: "
+          sysctl -n hw.ncpu 2>/dev/null || true
+          system_profiler SPDisplaysDataType 2>/dev/null || true
+
+      - name: Select and check Xcode 27
+        run: |
+          echo "== Installed Xcode apps =="
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          echo
+          echo "== Selecting Xcode 27 =="
+          selected=""
+          for candidate in \
+            /Applications/Xcode_27.2.app \
+            /Applications/Xcode_27.1.app \
+            /Applications/Xcode_27.0.app \
+            /Applications/Xcode_27.app \
+            /Applications/Xcode_27*.app \
+            /Applications/Xcode.app
+          do
+            [ -d "$candidate" ] || continue
+            if [ -d "$candidate/Contents/Developer" ] && "$candidate/Contents/Developer/usr/bin/xcodebuild" -version 2>/dev/null | grep -Eq '^Xcode 27\.'; then
+              selected="$candidate"
+              break
+            fi
+          done
+          if [ -n "$selected" ]; then
+            echo "Selected: $selected"
+            sudo xcode-select -s "$selected/Contents/Developer"
+          else
+            echo "::error::No Xcode 27.x installation found under /Applications"
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          echo
+          echo "== Xcode =="
+          xcode-select -p
+          xcodebuild -version
+          echo
+          echo "== Swift / Clang =="
+          swift --version || true
+          clang --version | head -n 3 || true
+          echo
+          xcodebuild -version | grep -Eq '^Xcode 27\.' || {
+            echo "::error::Selected Xcode is not 27.x: $(xcodebuild -version 2>/dev/null | head -n 1)"
+            exit 1
+          }
+          echo "Xcode 27 check: OK"
+
+      - name: Write summary
+        if: always()
+        run: |
+          {
+            echo "## instbace — Xcode 27 check"
+            echo
+            echo '```'
+            sw_vers 2>/dev/null || true
+            echo -n "RAM bytes: "
+            sysctl -n hw.memsize 2>/dev/null || true
+            sysctl -n machdep.cpu.brand_string 2>/dev/null || true
+            xcode-select -p 2>/dev/null || true
+            xcodebuild -version 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
