@@ -1,4 +1,4 @@
-name: instbace
+name: instance
 
 on:
   push:
@@ -10,15 +10,22 @@ permissions:
   contents: read
 
 jobs:
-  xcode27:
-    name: Xcode 27 check
+  instance:
+    name: instance
     runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show OS, RAM and CPU/GPU
+      - name: Show runner instance, OS, RAM and CPU/GPU
         run: |
+          echo "== Runner instance =="
+          echo "RUNNER_NAME=${RUNNER_NAME:-}"
+          echo "RUNNER_OS=${RUNNER_OS:-}"
+          echo "RUNNER_ARCH=${RUNNER_ARCH:-}"
+          echo "ImageOS=${ImageOS:-}"
+          echo "ImageVersion=${ImageVersion:-}"
+          echo
           echo "== OS =="
           sw_vers
           uname -a
@@ -83,7 +90,10 @@ jobs:
         if: always()
         run: |
           {
-            echo "## instbace — Xcode 27 check"
+            echo "## instance — Xcode 27 runner check"
+            echo
+            echo "Runner: ${RUNNER_NAME:-} (${RUNNER_OS:-} ${RUNNER_ARCH:-})"
+            echo "Image: ${ImageOS:-} ${ImageVersion:-}"
             echo
             echo '```'
             sw_vers 2>/dev/null || true
